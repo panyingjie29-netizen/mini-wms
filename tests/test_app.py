@@ -26,8 +26,8 @@ def test_routes_and_invalid_stock_submission(app):
     assert client.post(f"/items/{item['id']}/delete").status_code == 302
     assert db.get_item(item["id"]) is None
     response = client.post("/stock", data={"item_id": "999", "direction": "out", "qty": "x"})
-    assert response.status_code == 302
-    assert "正整数" in client.get(response.location).get_data(as_text=True)
+    assert response.status_code == 200
+    assert "数量必须是正整数" in response.get_data(as_text=True)
 
 
 def test_excel_downloads_and_upload_validation(app):
@@ -39,7 +39,8 @@ def test_excel_downloads_and_upload_validation(app):
         assert response.data[:2] == b"PK"
     response = client.post("/import", data={"file": (BytesIO(b"bad"), "bad.csv")})
     assert response.status_code == 302
-    assert "仅支持 .xlsx 格式文件" in client.get(response.location).get_data(as_text=True)
+    page = client.get(response.location).get_data(as_text=True)
+    assert "只接受 .xlsx 格式的文件" in page
 
 
 def test_template_can_be_uploaded_back(app):
