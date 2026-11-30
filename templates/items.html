@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}物料档案{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">物料档案</h1>
+  <div class="header-actions">
+    <a href="{{ url_for('item_new') }}" class="btn btn-primary">+ 新增物料</a>
+    <a href="{{ url_for('export') }}" class="btn btn-secondary">↓ 导出库存</a>
+    <a href="{{ url_for('template_dl') }}" class="btn btn-secondary">↓ 下载模板</a>
+  </div>
+</div>
+
+<form class="search-form" method="get">
+  <input type="text" name="q" value="{{ q }}" placeholder="搜索编码或名称…" class="search-input">
+  <button type="submit" class="btn btn-secondary">搜索</button>
+  {% if q %}<a href="{{ url_for('items_list') }}" class="btn btn-ghost">清除</a>{% endif %}
+</form>
+
+<form method="post" action="{{ url_for('import_xlsx') }}" enctype="multipart/form-data" class="import-form">
+  <label>批量导入：</label>
+  <input type="file" name="file" accept=".xlsx">
+  <button type="submit" class="btn btn-secondary">上传导入</button>
+</form>
+
+{% if items %}
+<table class="data-table">
+  <thead><tr>
+    <th>编码</th><th>名称</th><th>规格</th><th>单位</th>
+    <th>单价（元）</th><th>安全库存</th><th>当前库存</th><th>状态</th><th>操作</th>
+  </tr></thead>
+  <tbody>
+    {% for it in items %}
+    <tr {% if it.stock < it.safe_stock %}class="row-warn"{% endif %}>
+      <td>{{ it.code }}</td>
+      <td>{{ it.name }}</td>
+      <td>{{ it.spec }}</td>
+      <td>{{ it.unit }}</td>
+      <td class="num">{{ "%.2f"|format(it.price) }}</td>
+      <td class="num">{{ it.safe_stock }}</td>
+      <td class="num">{{ it.stock }}</td>
+      <td>
+        {% if it.stock < it.safe_stock %}
+          <span class="badge badge-warn">⚠ 需补货</span>
+        {% else %}
+          <span class="badge badge-ok">正常</span>
+        {% endif %}
+      </td>
+      <td class="ops">
+        <a href="{{ url_for('item_edit', item_id=it.id) }}" class="btn btn-xs">编辑</a>
+        <form method="post" action="{{ url_for('item_delete', item_id=it.id) }}" style="display:inline"
+              onsubmit="return confirm('确认删除「{{ it.name }}」及其全部流水？此操作不可撤销。')">
+          <button type="submit" class="btn btn-xs btn-danger">删除</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="tip-empty">{% if q %}没有匹配的物料{% else %}暂无物料，点击「新增物料」开始录入{% endif %}</p>
+{% endif %}
+{% endblock %}

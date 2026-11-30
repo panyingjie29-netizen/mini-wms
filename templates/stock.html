@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}出入库操作{% endblock %}
+
+{% block content %}
+<h1 class="page-title">出入库操作</h1>
+
+<form method="post" class="data-form">
+  <div class="form-row">
+    <label>选择物料 <span class="required">*</span></label>
+    <select name="item_id" required>
+      <option value="">— 请选择 —</option>
+      {% for it in items %}
+      <option value="{{ it.id }}">{{ it.code }} — {{ it.name }}（库存 {{ it.stock }} {{ it.unit }}）</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-row">
+    <label>方向 <span class="required">*</span></label>
+    <label class="radio-label"><input type="radio" name="direction" value="in" required> 入库</label>
+    <label class="radio-label"><input type="radio" name="direction" value="out"> 出库</label>
+  </div>
+  <div class="form-row">
+    <label>数量 <span class="required">*</span></label>
+    <input type="number" name="qty" min="1" placeholder="正整数" required>
+  </div>
+  <div class="form-row">
+    <label>备注</label>
+    <input type="text" name="note" placeholder="供应商 / 领用班组 / 工序等">
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">提交</button>
+    <a href="{{ url_for('records') }}" class="btn btn-ghost">查看流水</a>
+  </div>
+</form>
+{% endblock %}

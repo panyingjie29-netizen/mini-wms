@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MiniWMS{% endblock %} — 刀具物料管理系统</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <a class="brand" href="{{ url_for('index') }}">⚙ MiniWMS</a>
+    <ul>
+      <li><a href="{{ url_for('index') }}" {% if request.endpoint=='index' %}class="active"{% endif %}>仪表盘</a></li>
+      <li><a href="{{ url_for('items_list') }}" {% if request.endpoint in ('items_list','item_new','item_edit') %}class="active"{% endif %}>物料档案</a></li>
+      <li><a href="{{ url_for('stock') }}" {% if request.endpoint=='stock' %}class="active"{% endif %}>出入库</a></li>
+      <li><a href="{{ url_for('records') }}" {% if request.endpoint=='records' %}class="active"{% endif %}>流水</a></li>
+      <li><a href="{{ url_for('abc') }}" {% if request.endpoint=='abc' %}class="active"{% endif %}>ABC 分析</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-box">
+          {% for cat, msg in messages %}
+            <div class="flash flash-{{ cat }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    MiniWMS &copy; 2024 潘英杰 &nbsp;·&nbsp; MIT License
+  </footer>
+</body>
+</html>

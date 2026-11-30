@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑物料' if item else '新增物料' }}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ '编辑物料' if item else '新增物料' }}</h1>
+
+<form method="post" class="data-form">
+  <div class="form-row">
+    <label>物料编码 <span class="required">*</span></label>
+    <input type="text" name="code" value="{{ form.get('code', item.code if item else '') }}"
+           placeholder="如 T001" required maxlength="32">
+  </div>
+  <div class="form-row">
+    <label>物料名称 <span class="required">*</span></label>
+    <input type="text" name="name" value="{{ form.get('name', item.name if item else '') }}"
+           placeholder="如 外圆车刀" required maxlength="64">
+  </div>
+  <div class="form-row">
+    <label>规格</label>
+    <input type="text" name="spec" value="{{ form.get('spec', item.spec if item else '') }}"
+           placeholder="如 Φ10×50">
+  </div>
+  <div class="form-row">
+    <label>单位</label>
+    <input type="text" name="unit" value="{{ form.get('unit', item.unit if item else '把') }}"
+           placeholder="把/支/片/个" maxlength="8">
+  </div>
+  <div class="form-row">
+    <label>单价（元）<span class="required">*</span></label>
+    <input type="number" name="price" step="0.01" min="0"
+           value="{{ form.get('price', item.price if item else '') }}" required>
+  </div>
+  <div class="form-row">
+    <label>安全库存 <span class="required">*</span></label>
+    <input type="number" name="safe_stock" min="0"
+           value="{{ form.get('safe_stock', item.safe_stock if item else '') }}" required>
+  </div>
+  {% if not item %}
+  <div class="form-row">
+    <label>期初库存</label>
+    <input type="number" name="first_stock" min="0" value="{{ form.get('first_stock', 0) }}">
+    <small class="form-hint">大于 0 时会自动生成一笔"期初建账"入库流水</small>
+  </div>
+  {% endif %}
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">保存</button>
+    <a href="{{ url_for('items_list') }}" class="btn btn-ghost">取消</a>
+  </div>
+</form>
+{% endblock %}

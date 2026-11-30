@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}ABC 分析{% endblock %}
+
+{% block content %}
+<h1 class="page-title">ABC 帕累托分类</h1>
+
+<div class="stat-cards">
+  <div class="stat-card abc-a">
+    <div class="stat-num">{{ summary.a_count }}</div>
+    <div class="stat-label">A 类（≤70%）</div>
+  </div>
+  <div class="stat-card abc-b">
+    <div class="stat-num">{{ summary.b_count }}</div>
+    <div class="stat-label">B 类（70~90%）</div>
+  </div>
+  <div class="stat-card abc-c">
+    <div class="stat-num">{{ summary.c_count }}</div>
+    <div class="stat-label">C 类（90~100%）</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ "%.0f"|format(summary.total_amount) }}</div>
+    <div class="stat-label">出库总金额（元）</div>
+  </div>
+</div>
+
+{% if details %}
+<table class="data-table">
+  <thead><tr>
+    <th>类别</th><th>编码</th><th>名称</th><th>规格</th><th>单位</th>
+    <th>单价</th><th>出库量</th><th>出库金额</th><th>占比%</th><th>累计%</th>
+  </tr></thead>
+  <tbody>
+    {% for d in details %}
+    <tr>
+      <td><span class="badge badge-abc-{{ d.class|lower }}">{{ d.class }}</span></td>
+      <td>{{ d.code }}</td><td>{{ d.name }}</td><td>{{ d.spec }}</td><td>{{ d.unit }}</td>
+      <td class="num">{{ "%.2f"|format(d.price) }}</td>
+      <td class="num">{{ d.total_qty }}</td>
+      <td class="num">{{ "%.2f"|format(d.amount) }}</td>
+      <td class="num">{{ d.share_pct }}</td>
+      <td class="num">{{ d.cum_pct }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="tip-empty">暂无出库流水，ABC 分析需要至少一笔出库记录</p>
+{% endif %}
+{% endblock %}

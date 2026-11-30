@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}仪表盘{% endblock %}
+
+{% block content %}
+<h1 class="page-title">仪表盘</h1>
+
+<div class="stat-cards">
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.items_total }}</div>
+    <div class="stat-label">物料总数</div>
+  </div>
+  <div class="stat-card {% if stats.alerts > 0 %}stat-warn{% endif %}">
+    <div class="stat-num">{{ stats.alerts }}</div>
+    <div class="stat-label">低库存预警</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.today_in_cnt }}</div>
+    <div class="stat-label">今日入库（笔）</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.today_out_cnt }}</div>
+    <div class="stat-label">今日出库（笔）</div>
+  </div>
+</div>
+
+{% if alerts %}
+<h2 class="section-title">⚠ 低库存预警（{{ alerts|length }} 种）</h2>
+<table class="data-table">
+  <thead><tr>
+    <th>编码</th><th>名称</th><th>规格</th><th>单位</th>
+    <th>当前库存</th><th>安全库存</th><th>缺口</th>
+  </tr></thead>
+  <tbody>
+    {% for it in alerts %}
+    <tr class="row-warn">
+      <td>{{ it.code }}</td><td>{{ it.name }}</td><td>{{ it.spec }}</td>
+      <td>{{ it.unit }}</td>
+      <td class="num">{{ it.stock }}</td>
+      <td class="num">{{ it.safe_stock }}</td>
+      <td class="num warn-gap">{{ it.gap }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="tip-ok">✓ 所有物料库存充足</p>
+{% endif %}
+
+<h2 class="section-title">最近 10 条流水</h2>
+{% if recent %}
+<table class="data-table">
+  <thead><tr>
+    <th>时间</th><th>编码</th><th>名称</th><th>方向</th><th>数量</th><th>备注</th>
+  </tr></thead>
+  <tbody>
+    {% for r in recent %}
+    <tr>
+      <td>{{ r.created_at[:16] }}</td>
+      <td>{{ r.code }}</td><td>{{ r.name }}</td>
+      <td><span class="badge badge-{{ r.direction }}">{{ '入库' if r.direction=='in' else '出库' }}</span></td>
+      <td class="num">{{ r.qty }} {{ r.unit }}</td>
+      <td>{{ r.note }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="tip-empty">暂无流水记录</p>
+{% endif %}
+{% endblock %}
