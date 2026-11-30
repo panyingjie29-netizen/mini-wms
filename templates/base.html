@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MiniWMS{% endblock %} · MiniWMS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('web.index') }}">MiniWMS <span>刀具物料管理</span></a>
+    <nav>
+      <a href="{{ url_for('web.index') }}">仪表盘</a>
+      <a href="{{ url_for('web.items') }}">物料档案</a>
+      <a href="{{ url_for('web.stock') }}">出入库</a>
+      <a href="{{ url_for('web.records') }}">流水</a>
+      <a href="{{ url_for('web.abc') }}">ABC 分析</a>
+    </nav>
+  </header>
+  <main class="shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<section class="flash-list" aria-live="polite">
+        {% for category, message in messages %}<p class="flash {{ category }}">{{ message }}</p>{% endfor %}
+      </section>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>MiniWMS · 轻量级刀具物料出入库管理 Demo</footer>
+</body>
+</html>

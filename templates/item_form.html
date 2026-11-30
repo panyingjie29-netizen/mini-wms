@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑物料' if item else '新增物料' }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ITEM RECORD</p><h1>{{ '编辑物料' if item else '新增物料' }}</h1></div></div>
+<form class="form-panel" method="post">
+  <label>物料编码<input name="code" maxlength="60" required value="{{ item.code if item else '' }}"></label>
+  <label>物料名称<input name="name" maxlength="120" required value="{{ item.name if item else '' }}"></label>
+  <label>规格<input name="spec" value="{{ item.spec if item else '' }}"></label>
+  <label>单位<input name="unit" value="{{ item.unit if item else '把' }}"></label>
+  <label>单价（元）<input name="price" type="number" min="0" step="0.01" required value="{{ item.price if item else '0' }}"></label>
+  <label>安全库存<input name="safe_stock" type="number" min="0" step="1" required value="{{ item.safe_stock if item else '0' }}"></label>
+  {% if not item %}<label>期初库存<input name="first_stock" type="number" min="0" step="1" value="0"></label>{% endif %}
+  <div class="form-actions"><button class="button">保存</button><a class="button secondary" href="{{ url_for('web.items') }}">取消</a></div>
+</form>
+{% endblock %}

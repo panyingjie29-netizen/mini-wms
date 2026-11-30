@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}出入库{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">STOCK MOVEMENT</p><h1>出入库登记</h1></div><a href="{{ url_for('web.records') }}">查看流水</a></div>
+{% if items %}<form class="form-panel" method="post" action="{{ url_for('web.stock_change') }}">
+  <label>物料<select name="item_id" required><option value="">请选择物料</option>{% for item in items %}<option value="{{ item.id }}">{{ item.code }} · {{ item.name }}（库存 {{ item.stock }} {{ item.unit }}）</option>{% endfor %}</select></label>
+  <fieldset><legend>方向</legend><label class="radio-label"><input type="radio" name="direction" value="in" checked> 入库</label><label class="radio-label"><input type="radio" name="direction" value="out"> 出库</label></fieldset>
+  <label>数量<input type="number" name="qty" min="1" step="1" required></label>
+  <label>备注<input name="note" maxlength="200" placeholder="供应商、领用班组等"></label>
+  <div class="form-actions"><button class="button">提交登记</button></div>
+</form>{% else %}<p class="empty">请先创建物料档案，再登记出入库。</p><a class="button" href="{{ url_for('web.item_new') }}">新增物料</a>{% endif %}
+{% endblock %}

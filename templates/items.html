@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}物料档案{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">CATALOG</p><h1>物料档案</h1></div><a class="button" href="{{ url_for('web.item_new') }}">新增物料</a></div>
+<div class="toolbar"><form method="get" action="{{ url_for('web.items') }}" class="search-form"><input name="q" value="{{ q }}" placeholder="搜索编码或名称"><button class="button secondary">搜索</button></form><a class="button secondary" href="{{ url_for('web.export') }}">导出库存</a><a class="button secondary" href="{{ url_for('web.template') }}">下载导入模板</a></div>
+<form class="upload-row" action="{{ url_for('web.import_file') }}" method="post" enctype="multipart/form-data"><label for="file">批量导入 .xlsx</label><input id="file" type="file" name="file" accept=".xlsx"><button class="button secondary">导入</button></form>
+{% if items %}<div class="table-wrap"><table><thead><tr><th>编码</th><th>名称</th><th>规格</th><th>单位</th><th>单价</th><th>安全库存</th><th>当前库存</th><th>状态</th><th>操作</th></tr></thead><tbody>
+{% for item in items %}<tr class="{% if item.stock < item.safe_stock %}low-stock{% endif %}"><td>{{ item.code }}</td><td>{{ item.name }}</td><td>{{ item.spec }}</td><td>{{ item.unit }}</td><td>¥{{ '%.2f'|format(item.price) }}</td><td>{{ item.safe_stock }}</td><td>{{ item.stock }}</td><td>{% if item.stock < item.safe_stock %}<span class="warning-tag">需补货</span>{% else %}<span class="good-tag">正常</span>{% endif %}</td><td class="actions"><a href="{{ url_for('web.item_edit', item_id=item.id) }}">编辑</a><form method="post" action="{{ url_for('web.item_delete', item_id=item.id) }}" onsubmit="return confirm('确定删除该物料及其全部历史流水？')"><button class="link-danger">删除</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="empty">没有匹配的物料。可以新增档案或导入模板。</p>{% endif %}
+{% endblock %}

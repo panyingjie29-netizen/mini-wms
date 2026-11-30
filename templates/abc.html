@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}ABC 分析{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">PARETO ANALYSIS</p><h1>ABC 出库金额分析</h1></div></div>
+<section class="metrics abc-metrics"><div><span>累计出库金额</span><strong>¥{{ '%.2f'|format(summary.total_amount) }}</strong></div><div><span>A 类物料</span><strong>{{ summary.a_count }}</strong></div><div><span>B 类物料</span><strong>{{ summary.b_count }}</strong></div><div><span>C 类物料</span><strong>{{ summary.c_count }}</strong></div></section>
+<p class="note">按出库金额（出库数量 × 当前单价）降序累计，累计占比 70% 与 90% 为分类界线。</p>
+{% if details %}<div class="table-wrap"><table><thead><tr><th>分类</th><th>编码</th><th>物料</th><th>规格</th><th>出库量</th><th>出库金额</th><th>金额占比</th><th>累计占比</th></tr></thead><tbody>{% for row in details %}<tr><td><span class="abc-tag abc-{{ row.class|lower }}">{{ row.class }}</span></td><td>{{ row.code }}</td><td>{{ row.name }}</td><td>{{ row.spec }}</td><td>{{ row.total_qty }} {{ row.unit }}</td><td>¥{{ '%.2f'|format(row.amount) }}</td><td>{{ row.share_pct }}%</td><td>{{ row.cum_pct }}%</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">暂无物料档案。</p>{% endif %}
+{% endblock %}

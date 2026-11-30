@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}仪表盘{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">OVERVIEW</p><h1>仪表盘</h1></div><a class="button" href="{{ url_for('web.stock') }}">登记出入库</a></div>
+<section class="metrics">
+  <div><span>物料种类</span><strong>{{ stats.items_total }}</strong></div>
+  <div class="metric-alert"><span>补货预警</span><strong>{{ stats.alerts }}</strong></div>
+  <div><span>今日入库</span><strong>{{ stats.today_in_qty }} <small>件 / {{ stats.today_in_cnt }} 笔</small></strong></div>
+  <div><span>今日出库</span><strong>{{ stats.today_out_qty }} <small>件 / {{ stats.today_out_cnt }} 笔</small></strong></div>
+</section>
+<section class="section"><div class="section-heading"><h2>低库存预警</h2><a href="{{ url_for('web.items') }}">查看物料</a></div>
+{% if alerts %}<div class="table-wrap"><table><thead><tr><th>编码</th><th>物料</th><th>规格</th><th>现存</th><th>安全库存</th><th>缺口</th></tr></thead><tbody>
+{% for item in alerts %}<tr class="low-stock"><td>{{ item.code }}</td><td>{{ item.name }}</td><td>{{ item.spec }}</td><td>{{ item.stock }} {{ item.unit }}</td><td>{{ item.safe_stock }}</td><td><span class="warning-tag">需补 {{ -item.gap }}</span></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="empty">当前没有低库存物料。</p>{% endif %}</section>
+<section class="section"><div class="section-heading"><h2>最近流水</h2><a href="{{ url_for('web.records') }}">全部流水</a></div>
+{% if records %}<div class="table-wrap"><table><thead><tr><th>时间</th><th>编码</th><th>物料</th><th>方向</th><th>数量</th><th>备注</th></tr></thead><tbody>
+{% for row in records %}<tr><td>{{ row.created_at }}</td><td>{{ row.code }}</td><td>{{ row.name }}</td><td>{{ '入库' if row.direction == 'in' else '出库' }}</td><td>{{ row.qty }} {{ row.unit }}</td><td>{{ row.note }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="empty">还没有出入库流水。</p>{% endif %}</section>
+{% endblock %}
